@@ -1,0 +1,49 @@
+{
+  "name": "@seedwise/knex",
+  "version": "1.0.0",
+  "description": "Knex adapter for Seedwise - Smart database seeding",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "keywords": [
+    "seedwise",
+    "knex",
+    "objection",
+    "database",
+    "seeder",
+    "seed"
+  ],
+  "author": "Joel Ajide Ademola <joelajideademola@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vanjoe667/seedwise.git",
+    "directory": "packages/knex"
+  },
+  "homepage": "https://github.com/vanjoe667/seedwise#readme",
+  "peerDependencies": {
+    "@seedwise/core": "^1.0.0",
+    "knex": "^2.0.0 || ^3.0.0"
+  },
+  "devDependencies": {
+    "@seedwise/core": "workspace:*",
+    "@types/node": "^20.10.0",
+    "knex": "^3.1.0",
+    "typescript": "^5.3.2",
+    "vitest": "^1.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

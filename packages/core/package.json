@@ -1,0 +1,59 @@
+{
+  "name": "@seedwise/core",
+  "version": "1.0.0",
+  "description": "Smart database seeding with run-once tracking - Core package",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "seedwise": "./dist/cli/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "keywords": [
+    "database",
+    "seeder",
+    "seed",
+    "migration",
+    "knex",
+    "prisma",
+    "sequelize",
+    "drizzle",
+    "orm"
+  ],
+  "author": "Joel Ajide Ademola <joelajideademola@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vanjoe667/seedwise.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/vanjoe667/seedwise#readme",
+  "bugs": {
+    "url": "https://github.com/vanjoe667/seedwise/issues"
+  },
+  "dependencies": {
+    "chalk": "^5.3.0",
+    "commander": "^11.1.0",
+    "glob": "^10.3.10",
+    "ora": "^8.0.1",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.2",
+    "vitest": "^1.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
