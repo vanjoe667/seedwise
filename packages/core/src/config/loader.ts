@@ -9,7 +9,7 @@ import { pathToFileURL } from 'url';
 import { seedwiseConfigSchema } from './schema.js';
 import { DEFAULT_CONFIG } from './defaults.js';
 import { ConfigNotFoundError, InvalidConfigError } from '../utils/errors.js';
-import type { SeedwiseConfig } from '../types/index.js';
+import type { ResolvedSeedwiseConfig } from '../types/index.js';
 
 const CONFIG_FILENAMES = [
   'seedwise.config.js',
@@ -34,7 +34,7 @@ export function findConfigFile(cwd: string): string | null {
 /**
  * Load and validate configuration
  */
-export async function loadConfig(cwd: string): Promise<SeedwiseConfig> {
+export async function loadConfig(cwd: string): Promise<ResolvedSeedwiseConfig> {
   const configPath = process.env.SEEDWISE_CONFIG
     ? resolve(cwd, process.env.SEEDWISE_CONFIG)
     : findConfigFile(cwd);
@@ -47,7 +47,12 @@ export async function loadConfig(cwd: string): Promise<SeedwiseConfig> {
     // Use file URL for ESM compatibility
     const fileUrl = pathToFileURL(configPath).href;
     const module = await import(fileUrl);
-    const rawConfig = module.default || module;
+    
+    // Handle ESM/CJS interop - tsx and other loaders may double-wrap default exports
+    let rawConfig = module.default || module;
+    if (rawConfig && typeof rawConfig === 'object' && 'default' in rawConfig) {
+      rawConfig = rawConfig.default;
+    }
 
     // Merge with defaults and validate
     const merged = { ...DEFAULT_CONFIG, ...rawConfig };
@@ -60,7 +65,7 @@ export async function loadConfig(cwd: string): Promise<SeedwiseConfig> {
       throw new InvalidConfigError(errors);
     }
 
-    return result.data as SeedwiseConfig;
+    return result.data as ResolvedSeedwiseConfig;
   } catch (error) {
     if (error instanceof ConfigNotFoundError || error instanceof InvalidConfigError) {
       throw error;

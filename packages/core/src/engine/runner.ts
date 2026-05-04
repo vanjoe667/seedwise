@@ -5,7 +5,7 @@
 
 import type { SeedAdapter } from '../adapter/interface.js';
 import type {
-  SeedwiseConfig,
+  ResolvedSeedwiseConfig,
   SeedFile,
   SeedRecord,
   RunOptions,
@@ -26,10 +26,10 @@ import { SeedNotFoundError } from '../utils/errors.js';
 
 export class SeedRunner {
   private adapter: SeedAdapter;
-  private config: SeedwiseConfig;
+  private config: ResolvedSeedwiseConfig;
   private logger: Logger;
 
-  constructor(adapter: SeedAdapter, config: SeedwiseConfig) {
+  constructor(adapter: SeedAdapter, config: ResolvedSeedwiseConfig) {
     this.adapter = adapter;
     this.config = config;
     this.logger = createLogger(config.verbose);

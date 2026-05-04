@@ -17,6 +17,7 @@ export type {
   SeedRecord,
   SeedRecordInput,
   SeedwiseConfig,
+  ResolvedSeedwiseConfig,
   RunOptions,
   RunResult,
   SeedResult,

@@ -143,72 +143,91 @@ export type SeedRecordInput = Omit<SeedRecord, 'id' | 'executed_at'>;
 
 /**
  * Seedwise configuration file schema
+ * All fields are optional - defaults are applied automatically
  */
 export interface SeedwiseConfig {
   /**
    * ORM adapter to use
    * @default 'knex'
    */
-  adapter: string;
+  adapter?: string;
 
   /**
    * Path to ORM config file
    * @default './knexfile.js'
    */
-  connection: string;
+  connection?: string;
 
   /**
    * Directory containing seed files
    * @default './seeds'
    */
-  seedsDir: string;
+  seedsDir?: string;
 
   /**
    * Name of the history tracking table
    * @default '_seedwise_history'
    */
-  historyTable: string;
+  historyTable?: string;
 
   /**
    * Name of the lock table
    * @default '_seedwise_lock'
    */
-  lockTable: string;
+  lockTable?: string;
 
   /**
    * Default timeout for seed execution (ms)
    * @default 30000
    */
-  timeout: number;
+  timeout?: number;
 
   /**
    * Lock timeout - force release if held longer (ms)
    * @default 60000
    */
-  lockTimeout: number;
+  lockTimeout?: number;
 
   /**
    * File extensions to scan
    * @default ['.js', '.ts']
    */
-  extensions: string[];
+  extensions?: string[];
 
   /**
    * How to sort seeds
    * @default 'filename'
    */
-  sortBy: 'filename' | 'dependency';
+  sortBy?: 'filename' | 'dependency';
 
   /**
    * Environments where seeding is allowed (empty = all)
    * @default []
    */
-  allowedEnvironments: string[];
+  allowedEnvironments?: string[];
 
   /**
    * Enable verbose logging
    * @default false
    */
+  verbose?: boolean;
+}
+
+/**
+ * Resolved configuration with all defaults applied
+ * Used internally after merging user config with defaults
+ */
+export interface ResolvedSeedwiseConfig {
+  adapter: string;
+  connection: string;
+  seedsDir: string;
+  historyTable: string;
+  lockTable: string;
+  timeout: number;
+  lockTimeout: number;
+  extensions: string[];
+  sortBy: 'filename' | 'dependency';
+  allowedEnvironments: string[];
   verbose: boolean;
 }
 

@@ -6,7 +6,7 @@
 import { resolve } from 'path';
 import { pathToFileURL } from 'url';
 import { createRequire } from 'module';
-import type { SeedwiseConfig } from '../types/index.js';
+import type { ResolvedSeedwiseConfig } from '../types/index.js';
 import type { SeedAdapter } from '../adapter/interface.js';
 import { AdapterNotFoundError, InvalidConfigError } from '../utils/errors.js';
 
@@ -14,7 +14,7 @@ import { AdapterNotFoundError, InvalidConfigError } from '../utils/errors.js';
  * Load the configured adapter
  */
 export async function loadAdapter(
-  config: SeedwiseConfig,
+  config: ResolvedSeedwiseConfig,
   cwd: string
 ): Promise<SeedAdapter> {
   const adapterName = config.adapter;

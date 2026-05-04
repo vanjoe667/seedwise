@@ -6,6 +6,7 @@
 import type { SeedAdapter } from './adapter/interface.js';
 import type {
   SeedwiseConfig,
+  ResolvedSeedwiseConfig,
   RunOptions,
   RunResult,
   StatusResult,
@@ -22,7 +23,7 @@ export interface SeedwiseOptions {
 
 export class Seedwise {
   private adapter: SeedAdapter;
-  private config: SeedwiseConfig;
+  private config: ResolvedSeedwiseConfig;
   private runner: SeedRunner;
 
   constructor(options: SeedwiseOptions) {
@@ -31,7 +32,7 @@ export class Seedwise {
       ...DEFAULT_CONFIG,
       ...options.config,
       seedsDir: options.seedsDir || options.config?.seedsDir || DEFAULT_CONFIG.seedsDir,
-    };
+    } as ResolvedSeedwiseConfig;
     this.runner = new SeedRunner(this.adapter, this.config);
   }
 
