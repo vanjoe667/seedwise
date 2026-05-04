@@ -3,7 +3,7 @@
  * Dynamically loads the configured ORM adapter
  */
 
-import { resolve, join } from 'path';
+import { resolve } from 'path';
 import { pathToFileURL } from 'url';
 import type { SeedwiseConfig } from '../types/index.js';
 import type { SeedAdapter } from '../adapter/interface.js';
@@ -57,34 +57,24 @@ async function loadConnection(
   try {
     const fileUrl = pathToFileURL(fullPath).href;
     const module = await import(fileUrl);
-    const config = module.default || module;
+    const rawConfig = module.default || module;
 
     // Handle different ORM configurations
     switch (adapter) {
       case 'knex': {
-        // Import knex and create instance
-        const knex = await import('knex');
-        const knexConfig = config[process.env.NODE_ENV || 'development'] || config;
-        return knex.default(knexConfig);
+        // Dynamically import knex and create instance
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const knex = (await import('knex' as any)).default;
+        const knexConfig = rawConfig[process.env.NODE_ENV || 'development'] || rawConfig;
+        return knex(knexConfig);
       }
 
-      case 'prisma': {
-        // Prisma client should be exported directly
-        return config;
-      }
-
-      case 'sequelize': {
-        // Sequelize instance should be exported directly
-        return config;
-      }
-
-      case 'drizzle': {
-        // Drizzle client should be exported directly
-        return config;
-      }
-
+      case 'prisma':
+      case 'sequelize':
+      case 'drizzle':
       default:
-        return config;
+        // These ORMs export their client directly
+        return rawConfig;
     }
   } catch (error) {
     throw new InvalidConfigError(

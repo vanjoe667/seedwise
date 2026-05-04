@@ -4,7 +4,7 @@
  */
 
 import { existsSync, readdirSync, writeFileSync } from 'fs';
-import { join, extname } from 'path';
+import { join } from 'path';
 import chalk from 'chalk';
 import { loadConfig } from '../../config/loader.js';
 
