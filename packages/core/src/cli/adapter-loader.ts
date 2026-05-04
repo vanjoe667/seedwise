@@ -60,7 +60,12 @@ async function loadConnection(
   try {
     const fileUrl = pathToFileURL(fullPath).href;
     const module = await import(fileUrl);
-    const rawConfig = module.default || module;
+    
+    // Handle ESM/CJS interop - tsx and other loaders may double-wrap default exports
+    let rawConfig = module.default || module;
+    if (rawConfig && typeof rawConfig === 'object' && 'default' in rawConfig) {
+      rawConfig = rawConfig.default;
+    }
 
     // Handle different ORM configurations
     switch (adapter) {
@@ -72,8 +77,8 @@ async function loadConnection(
           const knex = (await import(pathToFileURL(knexPath).href)).default;
           const knexConfig = rawConfig[process.env.NODE_ENV || 'development'] || rawConfig;
           return knex(knexConfig);
-        } catch {
-          throw new Error('knex package not found. Install it with: npm install knex');
+        } catch (err) {
+          throw new Error(`knex package not found. Install it with: npm install knex (${(err as Error).message})`);
         }
       }
 
