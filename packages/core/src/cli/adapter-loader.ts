@@ -5,6 +5,7 @@
 
 import { resolve } from 'path';
 import { pathToFileURL } from 'url';
+import { createRequire } from 'module';
 import type { SeedwiseConfig } from '../types/index.js';
 import type { SeedAdapter } from '../adapter/interface.js';
 import { AdapterNotFoundError, InvalidConfigError } from '../utils/errors.js';
@@ -22,10 +23,12 @@ export async function loadAdapter(
   let AdapterClass: new (connection: unknown, options?: Record<string, unknown>) => SeedAdapter;
 
   try {
-    // Try scoped package first
-    const adapterModule = await import(`@seedwise/${adapterName}`);
-    AdapterClass = adapterModule.default || adapterModule[`${capitalize(adapterName)}Adapter`];
-  } catch {
+    // Create a require function that resolves from the user's project directory
+    const require = createRequire(resolve(cwd, 'package.json'));
+    const adapterPath = require.resolve(`@seedwise/${adapterName}`);
+    const adapterModule = await import(pathToFileURL(adapterPath).href);
+    AdapterClass = adapterModule.KnexAdapter || adapterModule[`${capitalize(adapterName)}Adapter`] || adapterModule.default;
+  } catch (err) {
     throw new AdapterNotFoundError(adapterName);
   }
 
@@ -62,11 +65,16 @@ async function loadConnection(
     // Handle different ORM configurations
     switch (adapter) {
       case 'knex': {
-        // Dynamically import knex and create instance
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const knex = (await import('knex' as any)).default;
-        const knexConfig = rawConfig[process.env.NODE_ENV || 'development'] || rawConfig;
-        return knex(knexConfig);
+        // Dynamically import knex from user's project
+        try {
+          const require = createRequire(resolve(cwd, 'package.json'));
+          const knexPath = require.resolve('knex');
+          const knex = (await import(pathToFileURL(knexPath).href)).default;
+          const knexConfig = rawConfig[process.env.NODE_ENV || 'development'] || rawConfig;
+          return knex(knexConfig);
+        } catch {
+          throw new Error('knex package not found. Install it with: npm install knex');
+        }
       }
 
       case 'prisma':
