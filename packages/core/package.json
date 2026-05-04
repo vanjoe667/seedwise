@@ -1,6 +1,6 @@
 {
   "name": "@seedwise/core",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Smart database seeding with run-once tracking - Core package",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

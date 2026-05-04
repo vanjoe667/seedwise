@@ -48,9 +48,19 @@ export async function parseSeedFile(filePath: string): Promise<SeedFile> {
   const fileUrl = pathToFileURL(filePath).href;
   const module = await import(fileUrl);
 
+  // Handle ESM/CJS interop - tsx and other loaders may double-wrap exports
+  let resolvedModule = module.default && typeof module.default === 'object' && 'seed' in module.default
+    ? module.default
+    : module;
+  
+  // Handle triple-wrap case
+  if (resolvedModule.default && typeof resolvedModule.default === 'object' && 'seed' in resolvedModule.default) {
+    resolvedModule = resolvedModule.default;
+  }
+
   const name = basename(filePath, extname(filePath));
-  const rawConfig: Partial<SeedConfig> = module.config || {};
-  const seedFn: SeedFunction = module.seed || module.default;
+  const rawConfig: Partial<SeedConfig> = resolvedModule.config || {};
+  const seedFn: SeedFunction = resolvedModule.seed || resolvedModule.default;
 
   if (typeof seedFn !== 'function') {
     throw new Error(`Seed file must export a 'seed' function or default export`);
